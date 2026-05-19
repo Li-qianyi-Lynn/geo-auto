@@ -14,16 +14,15 @@ export default async function DashboardPage() {
     .order("created_at", { ascending: false })
     .limit(5);
 
-  const { data: prospects } = await supabase
-    .from("prospects")
-    .select("id, company_name, stage")
-    .eq("user_id", user!.id)
-    .limit(100);
+  const { data: monitors } = await supabase
+    .from("monitors")
+    .select("id, enabled, next_run_at")
+    .eq("user_id", user!.id);
 
-  const stageCount = (prospects ?? []).reduce<Record<string, number>>((acc, p) => {
-    acc[p.stage] = (acc[p.stage] ?? 0) + 1;
-    return acc;
-  }, {});
+  const activeMonitors = (monitors ?? []).filter(m => m.enabled).length;
+  const nextRun = (monitors ?? [])
+    .filter(m => m.enabled && m.next_run_at)
+    .sort((a, b) => new Date(a.next_run_at).getTime() - new Date(b.next_run_at).getTime())[0]?.next_run_at ?? null;
 
   return (
     <div className="space-y-8">
@@ -36,9 +35,9 @@ export default async function DashboardPage() {
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
         {[
           { label: "Total Audits", value: analyses?.length ?? 0, icon: "🔍" },
-          { label: "Leads", value: stageCount["lead"] ?? 0, icon: "👥" },
-          { label: "Won", value: stageCount["won"] ?? 0, icon: "🏆" },
-          { label: "Proposals Sent", value: stageCount["proposal_sent"] ?? 0, icon: "💼" },
+          { label: "Active Monitors", value: activeMonitors, icon: "📡" },
+          { label: "Total Monitors", value: monitors?.length ?? 0, icon: "📋" },
+          { label: "Next Report", value: nextRun ? new Date(nextRun).toLocaleDateString() : "—", icon: "📧" },
         ].map(stat => (
           <div key={stat.label} className="bg-white rounded-xl border border-gray-200 p-4">
             <div className="text-2xl mb-1">{stat.icon}</div>

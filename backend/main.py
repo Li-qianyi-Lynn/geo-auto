@@ -3,13 +3,14 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from config import settings
-from routers import auth, analyses, reports, prospects, gego
+from routers import auth, analyses, reports, monitors, gego
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    from services.scheduler import start_scheduler
+    start_scheduler()
     yield
-    # Cleanup gego HTTP client on shutdown
     from services.gego_client import gego_client
     await gego_client.close()
 
@@ -31,7 +32,7 @@ app.add_middleware(
 app.include_router(auth.router, prefix="/auth", tags=["auth"])
 app.include_router(analyses.router, prefix="/analyses", tags=["analyses"])
 app.include_router(reports.router, prefix="/reports", tags=["reports"])
-app.include_router(prospects.router, prefix="/prospects", tags=["prospects"])
+app.include_router(monitors.router, prefix="/monitors", tags=["monitors"])
 app.include_router(gego.router, prefix="/gego", tags=["gego"])
 
 

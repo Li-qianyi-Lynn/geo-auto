@@ -22,6 +22,7 @@ export default function SettingsPage() {
   const [keys, setKeys] = useState<Record<string, string>>({});
   const [savedHints, setSavedHints] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState<Record<string, boolean>>({});
+  const [deleting, setDeleting] = useState<Record<string, boolean>>({});
   const [message, setMessage] = useState<Record<string, string>>({});
   const router = useRouter();
   const supabase = createClient();
@@ -54,6 +55,24 @@ export default function SettingsPage() {
       setMessage(m => ({ ...m, [provider]: `Error: ${msg}` }));
     }
     setSaving(s => ({ ...s, [provider]: false }));
+  }
+
+  async function deleteKey(provider: string) {
+    setDeleting(d => ({ ...d, [provider]: true }));
+    try {
+      await apiFetch(`/auth/keys/${provider}`, { method: "DELETE" });
+      setSavedHints(h => {
+        const next = { ...h };
+        delete next[provider];
+        return next;
+      });
+      setMessage(m => ({ ...m, [provider]: "Deleted." }));
+      setTimeout(() => setMessage(m => ({ ...m, [provider]: "" })), 2000);
+    } catch (e: unknown) {
+      const msg = e instanceof Error ? e.message : "Error deleting";
+      setMessage(m => ({ ...m, [provider]: `Error: ${msg}` }));
+    }
+    setDeleting(d => ({ ...d, [provider]: false }));
   }
 
   async function handleSignOut() {
@@ -98,6 +117,15 @@ export default function SettingsPage() {
                     >
                       {saving[p.id] ? "..." : "Save"}
                     </button>
+                    {savedHints[p.id] && (
+                      <button
+                        onClick={() => deleteKey(p.id)}
+                        disabled={deleting[p.id]}
+                        className="px-3 py-2 border border-red-200 text-red-500 text-sm font-medium rounded-lg hover:bg-red-50 disabled:opacity-50 transition-colors"
+                      >
+                        {deleting[p.id] ? "..." : "Delete"}
+                      </button>
+                    )}
                   </div>
                   {message[p.id] && (
                     <p className={`text-xs mt-1 ${message[p.id] === "Saved!" ? "text-brand-600" : "text-red-500"}`}>
