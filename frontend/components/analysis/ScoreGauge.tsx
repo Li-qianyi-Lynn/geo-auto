@@ -9,15 +9,15 @@ interface ScoreGaugeProps {
 }
 
 const SIZES = {
-  sm: { w: 80, h: 50, stroke: 6, fs: 16, fsSub: 8 },
-  md: { w: 120, h: 75, stroke: 8, fs: 22, fsSub: 10 },
-  lg: { w: 160, h: 100, stroke: 10, fs: 30, fsSub: 12 },
+  sm: { w: 80,  h: 58,  stroke: 6,  fs: 16, fsSub: 8  },
+  md: { w: 120, h: 85,  stroke: 8,  fs: 22, fsSub: 10 },
+  lg: { w: 160, h: 112, stroke: 10, fs: 30, fsSub: 12 },
 };
 
 export function ScoreGauge({ score, label, size = "md" }: ScoreGaugeProps) {
   const { w, h, stroke, fs, fsSub } = SIZES[size];
   const cx = w / 2;
-  const cy = h * 0.88;
+  const cy = h * 0.76;
   const r = (w / 2) - stroke - 2;
 
   // Arc: semicircle, left to right
