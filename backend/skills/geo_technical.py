@@ -77,47 +77,57 @@ Return only the JSON object, no markdown fences."""
         return result
 
     async def _gather_tech_data(self, url: str) -> dict:
-        """Collect HTTP headers, robots.txt, and basic page info."""
+        """Collect HTTP headers, robots.txt, and basic page info — all in parallel."""
         from urllib.parse import urlparse
 
         parsed = urlparse(url)
         base = f"{parsed.scheme}://{parsed.netloc}"
-        data = {"url": url, "headers": {}, "robots_txt": "", "sitemap": "", "page_title": ""}
+        data: dict = {"url": url}
 
-        async with httpx.AsyncClient(timeout=10.0, follow_redirects=True) as client:
-            # Main page headers
-            try:
-                r = await client.head(url)
-                data["status_code"] = r.status_code
-                data["headers"] = dict(r.headers)
-                data["final_url"] = str(r.url)
-                data["is_https"] = str(r.url).startswith("https://")
-            except Exception as e:
-                data["fetch_error"] = str(e)
+        HEADER_KEYS = {
+            "content-type", "x-frame-options", "strict-transport-security",
+            "content-security-policy", "x-content-type-options",
+            "cache-control", "server", "x-powered-by",
+        }
 
-            # robots.txt
-            try:
-                r = await client.get(f"{base}/robots.txt")
-                data["robots_txt"] = r.text[:3000] if r.status_code == 200 else "not found"
-            except Exception:
-                data["robots_txt"] = "error fetching"
+        async with httpx.AsyncClient(timeout=8.0, follow_redirects=True) as client:
 
-            # Sitemap check
-            try:
-                r = await client.head(f"{base}/sitemap.xml")
-                data["sitemap"] = "found" if r.status_code == 200 else "not found"
-            except Exception:
-                data["sitemap"] = "unknown"
+            async def fetch_headers():
+                try:
+                    r = await client.head(url)
+                    data["status_code"] = r.status_code
+                    data["headers"] = {k: v for k, v in r.headers.items() if k.lower() in HEADER_KEYS}
+                    data["final_url"] = str(r.url)
+                    data["is_https"] = str(r.url).startswith("https://")
+                except Exception as e:
+                    data["fetch_error"] = str(e)
 
-            # Page HTML snippet for SSR detection
-            try:
-                r = await client.get(url)
-                html = r.text[:1000]
-                data["has_viewport"] = 'name="viewport"' in html.lower()
-                data["has_canonical"] = 'rel="canonical"' in html.lower()
-                data["has_schema"] = 'application/ld+json' in html.lower()
-                data["html_snippet"] = html
-            except Exception:
-                pass
+            async def fetch_robots():
+                try:
+                    r = await client.get(f"{base}/robots.txt")
+                    data["robots_txt"] = r.text[:1500] if r.status_code == 200 else "not found"
+                except Exception:
+                    data["robots_txt"] = "error fetching"
+
+            async def fetch_sitemap():
+                try:
+                    r = await client.head(f"{base}/sitemap.xml")
+                    data["sitemap"] = "found" if r.status_code == 200 else "not found"
+                except Exception:
+                    data["sitemap"] = "unknown"
+
+            async def fetch_html():
+                try:
+                    r = await client.get(url)
+                    html = r.text[:1000]
+                    data["has_viewport"] = 'name="viewport"' in html.lower()
+                    data["has_canonical"] = 'rel="canonical"' in html.lower()
+                    data["has_schema"] = 'application/ld+json' in html.lower()
+                    data["html_snippet"] = html
+                except Exception:
+                    pass
+
+            import asyncio
+            await asyncio.gather(fetch_headers(), fetch_robots(), fetch_sitemap(), fetch_html())
 
         return data

@@ -118,7 +118,7 @@ class AnalysisRunner:
 
             api_keys = await _load_user_api_keys(self.user_id)
             anthropic_key = api_keys.get("anthropic", "")
-            anthropic_client = anthropic.AsyncAnthropic(api_key=anthropic_key) if anthropic_key else None
+            anthropic_client = anthropic.AsyncAnthropic(api_key=anthropic_key, timeout=90.0) if anthropic_key else None
 
             ctx = SkillContext(
                 url=self.url,
@@ -129,7 +129,7 @@ class AnalysisRunner:
             )
 
             skill = get_skill(self.skill_name)
-            result = await skill.run(ctx)
+            result = await asyncio.wait_for(skill.run(ctx), timeout=180.0)
 
             await _update_db(
                 self.job_id,
