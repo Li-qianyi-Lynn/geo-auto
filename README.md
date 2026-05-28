@@ -2,6 +2,9 @@
 
 Multi-user web dashboard for Generative Engine Optimization (GEO) — audit websites for AI search visibility, generate client reports, manage prospects, and track LLM citation rates.
 
+**Live:** [https://geo-auto.vercel.app](https://geo-auto.vercel.app) — Frontend (Vercel)  
+**API:** [https://geo-auto.onrender.com](https://geo-auto.onrender.com) — Backend (Render)
+
 ## Quick Start
 
 ### 1. Supabase setup
@@ -15,7 +18,7 @@ cd backend
 cp .env.example .env
 # Fill in your Supabase credentials and generate an ENCRYPTION_KEY:
 # python -c "import secrets; print(secrets.token_hex(32))"
-pip install -r requirements.txt   # or: pip install fastapi "uvicorn[standard]" supabase anthropic httpx PyJWT cryptography reportlab pydantic-settings beautifulsoup4 requests python-multipart
+pip install .
 uvicorn main:app --reload --port 8000
 ```
 
@@ -58,8 +61,8 @@ Navigate to [http://localhost:3000](http://localhost:3000)
 
 ## Architecture
 
-- **Frontend**: Next.js 14 (App Router) + Tailwind CSS
-- **Backend**: FastAPI (Python) + Anthropic SDK
+- **Frontend**: Next.js 14 (App Router) + Tailwind CSS — deployed on [Vercel](https://geo-auto.vercel.app)
+- **Backend**: FastAPI (Python) + Anthropic SDK — deployed on [Render](https://geo-auto.onrender.com)
 - **Database**: Supabase (PostgreSQL + Auth)
 - **Real-time**: Server-Sent Events (SSE) for live progress
 - **PDF**: ReportLab
