@@ -62,7 +62,7 @@ Technical data collected:
 Return only the JSON object, no markdown fences."""
 
         await ctx.emitter.emit(65, "Scoring technical health...")
-        raw = await self._ask_claude(ctx, SYSTEM, prompt, max_tokens=2048)
+        raw = await self._ask_claude(ctx, SYSTEM, prompt, max_tokens=4096)
 
         await ctx.emitter.emit(90, "Parsing results...")
         try:
@@ -112,7 +112,7 @@ Return only the JSON object, no markdown fences."""
             # Page HTML snippet for SSR detection
             try:
                 r = await client.get(url)
-                html = r.text[:2000]
+                html = r.text[:1000]
                 data["has_viewport"] = 'name="viewport"' in html.lower()
                 data["has_canonical"] = 'rel="canonical"' in html.lower()
                 data["has_schema"] = 'application/ld+json' in html.lower()
