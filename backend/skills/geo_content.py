@@ -22,7 +22,7 @@ Return a JSON object:
     "experience": {"score": <0-100>, "signals_found": ["<signal>"], "missing": ["<missing signal>"]},
     "expertise": {"score": <0-100>, "signals_found": ["<signal>"], "missing": ["<missing signal>"]},
     "authoritativeness": {"score": <0-100>, "signals_found": ["<signal>"], "missing": ["<missing signal>"]},
-    "trustworthiness": {"score": <0-100>, "signals_found": ["<signal>"], "missing": ["<missing signal>"}
+    "trustworthiness": {"score": <0-100>, "signals_found": ["<signal>"], "missing": ["<missing signal>"]}
   },
   "content_metrics": {
     "depth_score": <0-100>,
@@ -63,7 +63,7 @@ Page content:
 Return only the JSON object, no markdown fences."""
 
         await ctx.emitter.emit(65, "Scoring content quality...")
-        raw = await self._ask_claude(ctx, SYSTEM, prompt, max_tokens=2048)
+        raw = await self._ask_claude(ctx, SYSTEM, prompt, max_tokens=4096)
 
         await ctx.emitter.emit(90, "Parsing results...")
         try:
